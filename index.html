@@ -94,6 +94,38 @@
   .aviso{background:#FBF1DF; border:1.5px solid var(--amber); border-left-width:5px; border-radius:5px;
          padding:11px 15px; margin-bottom:16px; font-size:13.5px; line-height:1.5}
   .aviso b{letter-spacing:.2px}
+  .card-h{display:flex; justify-content:space-between; align-items:flex-start; gap:14px}
+  .card-h > div:first-child{min-width:0}
+  .tog{font:inherit; font-size:12.5px; color:var(--muted); background:none; border:1px solid var(--line);
+       border-radius:20px; padding:4px 12px; cursor:pointer; white-space:nowrap; flex:0 0 auto}
+  .tog:hover{border-color:var(--ink); color:var(--ink)}
+  .resumo-ctrl{font-size:13px; color:var(--muted); background:#F7F9FC; border:1px solid var(--line);
+       border-radius:5px; padding:9px 12px; margin-top:10px; line-height:1.5}
+  .resumo-ctrl b{color:var(--ink)}
+  td.meu{background:var(--amber-soft) !important; font-weight:600}
+  td.conc{color:var(--muted)}
+  td.top{box-shadow:inset 0 -2px 0 var(--ink)}
+  tbody tr:hover td.meu{background:#F6E4C4 !important}
+
+  .cmp{background:var(--card); border:1px solid var(--line); border-radius:6px; padding:16px 18px; margin-bottom:16px}
+  .cmp h2{font-size:17px; margin-bottom:2px}
+  .cmp .hint{font-size:12.5px; color:var(--muted); margin-bottom:14px}
+  .cmp-row{display:grid; grid-template-columns:150px minmax(110px,auto) 1fr 128px; gap:12px;
+           align-items:center; padding:5px 0}
+  .cmp-nome{font-weight:700; font-size:13.5px}
+  .cmp-nome small{display:block; font-weight:400; color:var(--muted); font-size:11.5px}
+  .cmp-val{font-family:Georgia,Cambria,serif; font-size:17px; font-weight:700; text-align:right;
+           font-variant-numeric:tabular-nums}
+  .cmp-bar{background:#EDF1F7; border-radius:3px; height:19px; overflow:hidden}
+  .cmp-bar i{display:block; height:100%; background:#9FB0C8}
+  .cmp-row.meu .cmp-bar i{background:var(--amber)}
+  .cmp-row.meu .cmp-val{color:var(--ink)}
+  .cmp-dif{font-size:12.5px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums}
+  .cmp-dif b{color:var(--cost)}
+  @media (max-width:640px){
+    .cmp-row{grid-template-columns:1fr auto; gap:4px 10px}
+    .cmp-bar{grid-column:1/-1} .cmp-dif{grid-column:1/-1; text-align:left}
+  }
   .abas{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
   .aba{font:inherit; font-size:13.5px; background:#fff; border:1px solid var(--line);
        border-radius:20px; padding:7px 15px; cursor:pointer; white-space:nowrap}
@@ -184,18 +216,30 @@
     Os dados de origem ainda têm inconsistências conhecidas (duplicidades e datas), descritas no fim da página.
   </div>
 
-  <div class="abas no-print" role="tablist" aria-label="cenário simulado">
-    <button class="aba" data-c="proposta" role="tab">Nossa proposta</button>
-    <button class="aba" data-c="CONSTRUJA" role="tab">Se fosse a CONSTRUJA</button>
-    <button class="aba" data-c="COFEMA" role="tab">Se fosse a COFEMA</button>
-    <button class="aba" data-c="ELETROLESTE" role="tab">Se fosse a ELETROLESTE</button>
-    <button class="aba" data-c="FERA-ATACAD" role="tab">Se fosse a FERA-ATACAD</button>
+  <div class="cmp" id="comparativo">
+    <div class="card-h">
+      <div>
+        <h2>Quem paga quanto pelas mesmas viagens</h2>
+        <div class="hint" id="cmpHint"></div>
+      </div>
+      <button class="tog no-print" data-alvo="corpoCmp" aria-expanded="true">ocultar</button>
+    </div>
+    <div id="corpoCmp">
+      <div id="cmpLinhas"></div>
+      <div class="note" id="cmpNota" style="margin-top:12px"></div>
+    </div>
   </div>
-  <div class="cenario-nota" id="cenarioNota"></div>
 
   <div class="card no-print">
-    <h2>Controles da simulação</h2>
-    <div class="hint">Mexa nos valores e todos os números do painel se ajustam na hora.</div>
+    <div class="card-h">
+      <div>
+        <h2>Controles da simulação</h2>
+        <div class="hint">Mexa nos valores e todos os números do painel se ajustam na hora.</div>
+      </div>
+      <button class="tog" data-alvo="corpoCtrl" aria-expanded="true">ocultar</button>
+    </div>
+    <div class="resumo-ctrl" id="ctrlResumo" hidden></div>
+    <div id="corpoCtrl">
     <div class="ctrl-grid">
       <div class="ctrl">
         <label for="pAtualSp">% hoje · Grande SP e metrop.</label>
@@ -271,7 +315,7 @@
       </div>
     </div>
     <div class="extras">
-      <div class="extras-t">Pagamentos além do percentual <span>— usados pelos concorrentes; zerados na nossa operação</span></div>
+      <div class="extras-t">Pagamentos além do percentual <span>— os quatro primeiros entram na nossa proposta; o último alimenta COFEMA e ELETROLESTE, que reembolsam pedágio mas não informaram o valor</span></div>
       <div class="ctrl-grid">
         <div class="ctrl"><label for="exNF">Valor por nota fiscal</label>
           <div class="row"><span class="unit">R$</span><input type="number" id="exNF" value="0" step="0.5" min="0"><span class="unit">por pedido</span></div></div>
@@ -281,7 +325,10 @@
           <div class="row"><span class="unit">R$</span><input type="number" id="exPedagio" value="0" step="10" min="0"><span class="unit">por viagem</span></div></div>
         <div class="ctrl"><label for="exSaida">Saída de frete</label>
           <div class="row"><span class="unit">R$</span><input type="number" id="exSaida" value="0" step="10" min="0"><span class="unit">por viagem</span></div></div>
+        <div class="ctrl"><label for="pedagioConc">Pedágio médio · concorrentes</label>
+          <div class="row"><span class="unit">R$</span><input type="number" id="pedagioConc" value="0" step="10" min="0"><span class="unit">por viagem</span></div></div>
       </div>
+    </div>
     </div>
     <div class="chips">
       <button class="chip" id="cTerceiro" aria-pressed="false">Somente motoristas 3°</button>
@@ -380,7 +427,7 @@
   const pct=(v,d=2)=>brl(v,d).replace('.',',')+'%';
   const $=id=>document.getElementById(id);
 
-  const st={pAtualInt:2.9,pAtualSp:1.9,pNovoInt:3.2,pNovoSp:2.2,exNF:0,exAjud:0,exPedagio:0,exSaida:0,cenario:'proposta',
+  const st={pAtualInt:2.9,pAtualSp:1.9,pNovoInt:3.2,pNovoSp:2.2,exNF:0,exAjud:0,exPedagio:0,exSaida:0,pedagioConc:0,
             bonusTipo:'fixo', bonusValor:1200, bonusBase:'mes', limiar:10, metrica:'valor',
             baseTipo:'rota',periodo:12,escala:'mes',soTerceiro:false,ocultarSemRota:true,ocultarPoucas:true,
             ordRota:{c:2,dir:-1}, ordMot:{c:2,dir:-1}, qRota:'', qMot:''};
@@ -431,6 +478,7 @@
       if(b>0 && K.tot > b*lim) mesOk[km]=true; }
 
     const rotaAg={}, motAg={}, hist=new Array(25).fill(0), histP=new Array(25).fill(0), mesesSet=new Set();
+    const PG=PAGADORES(), totPag=PG.map(()=>0);
     let fat=0,hoje=0,base=0,bonus=0,prem=0,viagens=0,totExtras=0, dmin=99999999,dmax=0;
     const trips=[];
 
@@ -439,10 +487,10 @@
       const gsp=GSP[ri]===1;
       const ref = mensal ? refMensal(mi) : refViagem(ri,mi);
       const premiada = mensal ? !!mesOk[mi+'|'+mesN] : (ref>0 && met(r) > ref*lim);
-      const cHoje=val*(gsp?st.pAtualSp:st.pAtualInt)/100;
-      const extras = st.exNF*r[R_PED] + st.exAjud + st.exPedagio + st.exSaida;
-      const cBase=val*(gsp?st.pNovoSp:st.pNovoInt)/100 + extras;
-      totExtras+=extras;
+      const custos=PG.map(g=> val*(gsp?g.sp:g.int)/100 + g.nf*r[R_PED] + g.aj + g.ped + g.sai );
+      const cHoje=custos[0], cBase=custos[1];
+      totExtras += st.exNF*r[R_PED] + st.exAjud + st.exPedagio + st.exSaida;
+      PG.forEach((g,gi)=>{ totPag[gi]+=custos[gi]; });
 
       fat+=val; hoje+=cHoje; base+=cBase; viagens++;
       if(r[R_DATA]<dmin)dmin=r[R_DATA]; if(r[R_DATA]>dmax)dmax=r[R_DATA];
@@ -452,10 +500,12 @@
         let b=Math.round((met(r)/ref-1+0.6)/0.05); b=Math.max(0,Math.min(24,b));
         hist[b]++; if(premiada) histP[b]++;
       }
-      const A=rotaAg[ri]||(rotaAg[ri]={v:0,h:0,n:0,c:0,ped:0,prem:0,bon:0});
+      const A=rotaAg[ri]||(rotaAg[ri]={v:0,h:0,n:0,c:0,ped:0,prem:0,bon:0,p:PG.map(()=>0)});
       A.v+=val; A.h+=cHoje; A.n+=cBase; A.c++; A.ped+=r[R_PED]; if(premiada)A.prem++;
-      const M=motAg[mi]||(motAg[mi]={v:0,h:0,n:0,c:0,ped:0,prem:0,bon:0,rotas:new Set()});
+      custos.forEach((v2,gi)=>A.p[gi]+=v2);
+      const M=motAg[mi]||(motAg[mi]={v:0,h:0,n:0,c:0,ped:0,prem:0,bon:0,rotas:new Set(),p:PG.map(()=>0)});
       M.v+=val; M.h+=cHoje; M.n+=cBase; M.c++; M.ped+=r[R_PED]; if(premiada)M.prem++; M.rotas.add(ri);
+      custos.forEach((v2,gi)=>M.p[gi]+=v2);
       trips.push({ri,mi,val,premiada});
     }
 
@@ -464,7 +514,8 @@
         hist[i]++; if(mesOk[km]) histP[i]++; } }
 
     // ----- bônus -----
-    const creditar=(ri,mi,v)=>{ bonus+=v; rotaAg[ri].bon+=v; rotaAg[ri].n+=v; motAg[mi].bon+=v; motAg[mi].n+=v; };
+    const creditar=(ri,mi,v)=>{ bonus+=v; rotaAg[ri].bon+=v; rotaAg[ri].n+=v; rotaAg[ri].p[1]+=v;
+      motAg[mi].bon+=v; motAg[mi].n+=v; motAg[mi].p[1]+=v; totPag[1]+=v; };
     let unidade='viagens premiadas';
     if(st.bonusTipo==='pp'){
       for(const t of trips) if(t.premiada){ prem++; creditar(t.ri,t.mi, t.val*st.bonusValor/100); }
@@ -477,7 +528,7 @@
     }
 
     const mesesReais = st.periodo ? st.periodo : Math.max(1, mesesSet.size);
-    calc={sel,fat,hoje,novo:base+bonus,bonus,extras:totExtras,prem,viagens,mes:mesesReais,rotaAg,motAg,hist,histP,
+    calc={sel,fat,hoje,novo:base+bonus,bonus,extras:totExtras,prem,viagens,PG,totPag,mes:mesesReais,rotaAg,motAg,hist,histP,
           dmin,dmax,unidade,mensal,refMensal,mesMot,motMes,nMesMot:Object.keys(mesMot).length,
           refViagem, sR};
     render();
@@ -504,7 +555,7 @@
     $('kPrem').textContent = st.escala==='total' ? brl(c.prem) : brl(Math.round(c.prem/c.mes))+' /mês';
     $('kPremD').textContent = totalPrem? brl(100*c.prem/totalPrem,0)+'% '+(c.unidade==='prêmios pagos'?'dos meses-motorista':'das viagens'):'—';
     $('kPremK').textContent = c.unidade==='prêmios pagos' ? 'Prêmios pagos' : 'Viagens premiadas';
-    desenharHist(); exemploMeta(); tabelaRotas(); tabelaMots(); metodo(); fonte();
+    comparativo(); resumoCtrl(); desenharHist(); exemploMeta(); tabelaRotas(); tabelaMots(); metodo(); fonte();
   }
 
   function desenharHist(){
@@ -544,40 +595,58 @@
       (st.limiar===0? '<b>Atenção:</b> com a meta na média, cerca de metade fica acima por definição matemática — o bônus vira aumento disfarçado.' : '');
   }
 
-  const CEN={
-    proposta:{nome:'Nossa proposta', sp:2.20, int:3.20, nf:0, aj:0, ped:0, sai:0, bonus:1200,
-      txt:'Cenário interno: sobe o percentual sem chegar ao topo do mercado, e acrescenta um bônus por meta batida. '+
-          'É o único cenário com bônus — nenhum concorrente da amostra paga prêmio por desempenho.'},
-    'CONSTRUJA':{nome:'CONSTRUJA', sp:2.90, int:3.40, nf:2, aj:250, ped:0, sai:0, bonus:0,
-      txt:'Paga 3,40% na Zona Sul e 2,40% no ABC, mais R$ 2,00 por nota fiscal e R$ 250,00 de ajudante. '+
-          'Como a tabela deles separa Zona Sul de ABC e a nossa não, o Grande SP entra com a média dos dois (2,90%) '+
-          'e o interior com o único percentual informado (3,40%). O ajudante é diária paga quando a carga exige — '+
-          'aqui está aplicado a todas as viagens, então reduza o valor conforme a proporção real.'},
-    'COFEMA':{nome:'COFEMA', sp:3.50, int:3.50, nf:0, aj:0, ped:0, sai:0, bonus:0,
-      txt:'Paga 3,50% na Zona Sul, o maior percentual da amostra junto com a FERA, e absorve o pedágio. '+
-          'Só informou a Zona Sul, então o mesmo percentual foi replicado para o interior. '+
-          'O valor do pedágio não veio na pesquisa: informe o custo médio por viagem no campo de pedágio para completar a conta.'},
-    'ELETROLESTE':{nome:'ELETROLESTE', sp:3.00, int:3.00, nf:0, aj:0, ped:0, sai:0, bonus:0,
-      txt:'Paga 3,00% na Zona Sul, o menor percentual entre os concorrentes, e também absorve o pedágio. '+
-          'Único percentual informado, replicado para o interior. Informe o pedágio médio por viagem para completar a conta.'},
-    'FERA-ATACAD':{nome:'FERA-ATACAD', sp:3.50, int:4.50, nf:0, aj:0, ped:0, sai:250, bonus:0,
-      txt:'Paga 3,50% na Zona Sul e 4,50% no litoral — a maior diferença da amostra —, mais R$ 250,00 de saída de frete por viagem, '+
-          'que funciona como piso mínimo independentemente do valor da carga.'}
-  };
+  const CONC=[
+    {k:'CONSTRUJA', sp:2.90, int:3.40, nf:2, aj:250, ped:0,   sai:0,
+     txt:'3,40% na Zona Sul e 2,40% no ABC (Grande SP entra com a média), R$ 2,00 por nota fiscal e R$ 250,00 de ajudante'},
+    {k:'COFEMA', sp:3.50, int:3.50, nf:0, aj:0, ped:'PED', sai:0,
+     txt:'3,50% na Zona Sul, único percentual informado, replicado para o interior; reembolsa o pedágio'},
+    {k:'ELETROLESTE', sp:3.00, int:3.00, nf:0, aj:0, ped:'PED', sai:0,
+     txt:'3,00% na Zona Sul, único percentual informado, replicado para o interior; reembolsa o pedágio'},
+    {k:'FERA-ATACAD', sp:3.50, int:4.50, nf:0, aj:0, ped:0, sai:250,
+     txt:'3,50% na Zona Sul e 4,50% no litoral, mais R$ 250,00 de saída de frete por viagem'}
+  ];
+  const PAGADORES=()=>[
+    {k:'hoje', nome:'Super ABC hoje', sp:st.pAtualSp, int:st.pAtualInt, nf:0, aj:0, ped:0, sai:0, nosso:true},
+    {k:'prop', nome:'Nossa proposta', sp:st.pNovoSp, int:st.pNovoInt, nf:st.exNF, aj:st.exAjud,
+     ped:st.exPedagio, sai:st.exSaida, nosso:true, bonus:true}
+  ].concat(CONC.map(c=>({k:c.k, nome:c.k, sp:c.sp, int:c.int, nf:c.nf, aj:c.aj,
+     ped:(c.ped==='PED'? st.pedagioConc : c.ped), sai:c.sai})));
 
-  function aplicarCenario(k){
-    const c=CEN[k]; if(!c) return;
-    st.cenario=k;
-    st.pNovoSp=c.sp; st.pNovoInt=c.int; st.exNF=c.nf; st.exAjud=c.aj; st.exPedagio=c.ped; st.exSaida=c.sai;
-    $('pNovoSp').value=c.sp.toFixed(2); $('pNovoInt').value=c.int.toFixed(2);
-    $('exNF').value=c.nf; $('exAjud').value=c.aj; $('exPedagio').value=c.ped; $('exSaida').value=c.sai;
-    if(c.bonus===0){ st.bonusTipo='fixo'; st.bonusValor=0; $('bonusTipo').value='fixo'; $('bonusValor').value=0; }
-    else if(st.bonusValor===0){ st.bonusValor=c.bonus; $('bonusValor').value=c.bonus; }
-    sincBonus();
-    document.querySelectorAll('.aba').forEach(b=>b.setAttribute('aria-selected', b.dataset.c===k));
-    $('cenarioNota').innerHTML = (k==='proposta'?'<b>Cenário: nossa proposta.</b> ':`<b>Simulando a tabela da ${c.nome}.</b> `)+
-      c.txt + ' <i>Os percentuais continuam editáveis — o cenário apenas preenche os campos.</i>';
-    recalcular();
+  function resumoCtrl(){
+    if($('ctrlResumo').hidden) return;
+    const b = st.bonusValor<=0 ? 'sem bônus'
+      : st.bonusTipo==='pp' ? 'bônus de '+brl(st.bonusValor,2).replace('.',',')+' p.p. por viagem premiada'
+      : 'bônus de '+money(st.bonusValor)+(st.bonusBase==='mes'?' por mês a quem bater a meta':' por viagem premiada');
+    const ex=[]; if(st.exNF)ex.push(money(st.exNF)+'/nota'); if(st.exAjud)ex.push(money(st.exAjud)+' ajudante');
+    if(st.exPedagio)ex.push(money(st.exPedagio)+' pedágio'); if(st.exSaida)ex.push(money(st.exSaida)+' saída');
+    $('ctrlResumo').innerHTML='Simulando: <b>'+brl(st.pNovoSp,2).replace('.',',')+'%</b> na Grande SP e <b>'+
+      brl(st.pNovoInt,2).replace('.',',')+'%</b> no interior e litoral, contra '+pct(st.pAtualSp)+' e '+pct(st.pAtualInt)+
+      ' de hoje · '+b+', meta de <b>+'+st.limiar+'%</b> em '+(st.metrica==='valor'?'valor entregue':'pedidos')+
+      (ex.length?' · extras: '+ex.join(', '):'')+' · '+
+      (st.periodo?('últimos '+st.periodo+' meses'):'toda a base')+'.';
+  }
+
+  function comparativo(){
+    const c=calc, m=divisor(), PG=c.PG, tot=c.totPag;
+    const max=Math.max(...tot), hoje=tot[0];
+    $('cmpHint').textContent = (st.escala==='mes'
+      ? 'Custo mensal com os '+c.viagens+' fretes do período, se cada empresa pagasse pela própria tabela.'
+      : 'Custo total do período com os '+c.viagens+' fretes, se cada empresa pagasse pela própria tabela.');
+    $('cmpLinhas').innerHTML = PG.map((g,i)=>{
+      const v=tot[i], dif=v-hoje;
+      return `<div class="cmp-row ${g.nosso?'meu':''}">
+        <div class="cmp-nome">${g.nome}<small>${brl(g.sp,2).replace('.',',')}% SP · ${brl(g.int,2).replace('.',',')}% interior${g.bonus&&st.bonusValor>0?' · com bônus':''}</small></div>
+        <div class="cmp-val">${money(v/m)}</div>
+        <div class="cmp-bar"><i style="width:${(100*v/max).toFixed(1)}%"></i></div>
+        <div class="cmp-dif">${i===0?'referência de hoje':
+          (dif>=0?'+ ':'− ')+money(Math.abs(dif)/m)+' <b>'+(dif>=0?'+':'')+brl(100*(v/hoje-1),0)+'%</b>'}</div>
+      </div>`;}).join('');
+    const conc=PG.filter(g=>!g.nosso).map((g,i)=>g.nome+' '+brl(100*tot[i+2]/c.fat,2).replace('.',',')+'%');
+    $('cmpNota').innerHTML = 'Percentual efetivo sobre o valor da carga: <b>hoje '+brl(100*hoje/c.fat,2).replace('.',',')+
+      '%</b>, nossa proposta '+brl(100*tot[1]/c.fat,2).replace('.',',')+'%, '+conc.join(', ')+'. '+
+      'Os extras dos concorrentes (ajudante, saída de frete, nota fiscal) estão aplicados a todas as viagens — '+
+      'ajuste os campos em “Pagamentos além do percentual” para refletir a frequência real. '+
+      (st.pedagioConc>0?'':'<b>COFEMA e ELETROLESTE reembolsam pedágio e estão subestimadas</b> enquanto o campo de pedágio estiver zerado.');
   }
 
   function exemploMeta(){
@@ -628,70 +697,73 @@
   }
 
   function tabelaRotas(){
-    const c=calc, m=divisor(), tab=$('tRota');
+    const c=calc, m=divisor(), tab=$('tRota'), PG=c.PG;
     let linhas=Object.entries(c.rotaAg).map(([i,a])=>{
       i=+i;
-      return {nome:ROTAS[i], gsp:GSP[i]===1, viagens:a.c, fat:a.v/m, ped:a.ped/a.c,
-              hoje:a.h/m, novo:a.n/m, dif:(a.n-a.h)/m, prem:100*a.prem/a.c};
+      const o={nome:ROTAS[i], gsp:GSP[i]===1, viagens:a.c, fat:a.v/m, ped:a.ped/a.c, prem:100*a.prem/a.c};
+      PG.forEach((g,gi)=>o['p'+gi]=a.p[gi]/m);
+      return o;
     });
     if(st.ocultarPoucas) linhas=linhas.filter(l=>l.viagens>=5);
     const q=st.qRota.trim().toLowerCase();
     if(q) linhas=linhas.filter(l=>l.nome.toLowerCase().includes(q));
-    const cols=['Rota','Viagens','Valor da carga '+sufixo(),'Pedidos por viagem','Pagamos hoje','Pagaríamos','Diferença','% viagens premiadas'];
-    const keys=['nome','viagens','fat','ped','hoje','novo','dif','prem'];
+    const cols=['Rota','Viagens','Valor da carga '+sufixo()].concat(PG.map(g=>g.nome));
+    const keys=['nome','viagens','fat'].concat(PG.map((g,i)=>'p'+i));
     const o=st.ordRota; linhas.sort((a,b)=>{const k=keys[o.c];
       return (typeof a[k]==='string'? a[k].localeCompare(b[k]) : a[k]-b[k])*o.dir;});
     cabecalho(tab,cols,o,tabelaRotas,'ordRotaSel');
-    tab.querySelector('tbody').innerHTML=linhas.map(l=>`<tr>
+    tab.querySelector('tbody').innerHTML=linhas.map(l=>{
+      const vals=PG.map((g,gi)=>l['p'+gi]), max=Math.max(...vals);
+      return `<tr>
       <td>${l.nome}${l.gsp?'<span class="tag abc">Grande SP</span>':''}</td>
       <td class="num dim" data-l="${cols[1]}">${brl(l.viagens)}</td>
-      <td class="num" data-l="${cols[2]}">${money(l.fat)}</td>
-      <td class="num dim" data-l="${cols[3]}">${brl(l.ped,1)}</td>
-      <td class="num" data-l="${cols[4]}">${money(l.hoje)}</td>
-      <td class="num" data-l="${cols[5]}">${money(l.novo)}</td>
-      <td class="num pos" data-l="${cols[6]}">+ ${money(l.dif)}</td>
-      <td class="num dim" data-l="${cols[7]}">${brl(l.prem,0)}%</td></tr>`).join('');
-    const T=linhas.reduce((a,l)=>({v:a.v+l.viagens,f:a.f+l.fat,h:a.h+l.hoje,n:a.n+l.novo,d:a.d+l.dif}),{v:0,f:0,h:0,n:0,d:0});
+      <td class="num" data-l="${cols[2]}">${money(l.fat)}</td>`+
+      PG.map((g,gi)=>`<td class="num ${g.nosso?'meu':'conc'}${vals[gi]===max?' top':''}" data-l="${g.nome}">${money(vals[gi])}</td>`).join('')+
+      `</tr>`;}).join('');
+    const T=linhas.reduce((a,l)=>{ a.v+=l.viagens; a.f+=l.fat;
+      PG.forEach((g,gi)=>a.p[gi]=(a.p[gi]||0)+l['p'+gi]); return a;},{v:0,f:0,p:[]});
+    const maxT=Math.max(...T.p);
     tab.querySelector('tfoot').innerHTML=`<tr class="totals"><td>${linhas.length} rotas exibidas</td>
-      <td class="num" data-l="${cols[1]}">${brl(T.v)}</td><td class="num" data-l="${cols[2]}">${money(T.f)}</td><td></td>
-      <td class="num" data-l="${cols[4]}">${money(T.h)}</td><td class="num" data-l="${cols[5]}">${money(T.n)}</td>
-      <td class="num pos" data-l="${cols[6]}">+ ${money(T.d)}</td><td></td></tr>`;
-    $('rotaHint').innerHTML = '<b>Valor da carga</b> é a base sobre a qual o percentual incide, não é o que pagamos. ' + (st.escala==='mes' ? 'Está como <b>média por mês</b>: o total do período dividido por '+calc.mes+' meses. Para ver o total, troque em “Mostrar valores”. ' : 'Está como <b>total do período</b> inteiro. ') + '<b>Pagamos hoje</b> e <b>Pagaríamos</b> são o valor que sai para os motoristas. A etiqueta Grande SP marca as rotas da capital e da região metropolitana, remuneradas hoje em '+pct(st.pAtualSp)+'; as demais, interior e litoral, em '+pct(st.pAtualInt)+'.';
+      <td class="num" data-l="${cols[1]}">${brl(T.v)}</td><td class="num" data-l="${cols[2]}">${money(T.f)}</td>`+
+      PG.map((g,gi)=>`<td class="num ${g.nosso?'meu':'conc'}${T.p[gi]===maxT?' top':''}" data-l="${g.nome}">${money(T.p[gi])}</td>`).join('')+`</tr>`;
+    $('rotaHint').innerHTML = 'Cada coluna mostra quanto <b>aquela empresa pagaria</b> pelas mesmas viagens desta rota. '+
+      (st.escala==='mes'? 'Valores em média por mês sobre '+calc.mes+' meses. ' : 'Valores somados no período inteiro. ')+
+      'A etiqueta Grande SP marca capital e região metropolitana, hoje em '+pct(st.pAtualSp)+'; o restante, interior e litoral, em '+pct(st.pAtualInt)+'.';
   }
 
   function tabelaMots(){
-    const c=calc, m=divisor(), tab=$('tMot');
+    const c=calc, m=divisor(), tab=$('tMot'), PG=c.PG;
     let linhas=Object.entries(c.motAg).map(([i,a])=>{
       i=+i;
-      return {nome:MOTS[i], ter:TER[i]===1, viagens:a.c, rotas:a.rotas.size, fat:a.v/m, ped:a.ped/a.c,
-              hoje:a.h/m, novo:a.n/m, dif:(a.n-a.h)/m, var:a.h? 100*(a.n/a.h-1):0, prem:100*a.prem/a.c};
+      const o={nome:MOTS[i], ter:TER[i]===1, viagens:a.c, rotas:a.rotas.size, fat:a.v/m,
+               ped:a.ped/a.c, prem:100*a.prem/a.c};
+      PG.forEach((g,gi)=>o['p'+gi]=a.p[gi]/m);
+      return o;
     });
     if(st.ocultarPoucas) linhas=linhas.filter(l=>l.viagens>=5);
     const q=st.qMot.trim().toLowerCase();
     if(q) linhas=linhas.filter(l=>l.nome.toLowerCase().includes(q));
-    const cols=['Motorista','Viagens','Rotas','Valor da carga '+sufixo(),'Pedidos por viagem','Recebe hoje','Recebe simulado','Ganho '+sufixo(),'Variação','% viagens premiadas'];
-    const keys=['nome','viagens','rotas','fat','ped','hoje','novo','dif','var','prem'];
+    const cols=['Motorista','Viagens','Valor da carga '+sufixo()].concat(PG.map(g=>g.nome));
+    const keys=['nome','viagens','fat'].concat(PG.map((g,i)=>'p'+i));
     const o=st.ordMot; linhas.sort((a,b)=>{const k=keys[o.c];
       return (typeof a[k]==='string'? a[k].localeCompare(b[k]) : a[k]-b[k])*o.dir;});
     cabecalho(tab,cols,o,tabelaMots,'ordMotSel');
-    tab.querySelector('tbody').innerHTML=linhas.map(l=>`<tr>
+    tab.querySelector('tbody').innerHTML=linhas.map(l=>{
+      const vals=PG.map((g,gi)=>l['p'+gi]), max=Math.max(...vals);
+      return `<tr>
       <td>${l.nome}${l.ter?'<span class="tag">3°</span>':''}</td>
       <td class="num dim" data-l="${cols[1]}">${brl(l.viagens)}</td>
-      <td class="num dim" data-l="${cols[2]}">${l.rotas}</td>
-      <td class="num" data-l="${cols[3]}">${money(l.fat)}</td>
-      <td class="num dim" data-l="${cols[4]}">${brl(l.ped,1)}</td>
-      <td class="num" data-l="${cols[5]}">${money(l.hoje)}</td>
-      <td class="num" data-l="${cols[6]}">${money(l.novo)}</td>
-      <td class="num pos" data-l="${cols[7]}">+ ${money(l.dif)}</td>
-      <td class="num pos" data-l="${cols[8]}">+${brl(l.var,0)}%</td>
-      <td class="num dim" data-l="${cols[9]}">${brl(l.prem,0)}%</td></tr>`).join('');
-    const T=linhas.reduce((a,l)=>({v:a.v+l.viagens,f:a.f+l.fat,h:a.h+l.hoje,n:a.n+l.novo,d:a.d+l.dif}),{v:0,f:0,h:0,n:0,d:0});
+      <td class="num" data-l="${cols[2]}">${money(l.fat)}</td>`+
+      PG.map((g,gi)=>`<td class="num ${g.nosso?'meu':'conc'}${vals[gi]===max?' top':''}" data-l="${g.nome}">${money(vals[gi])}</td>`).join('')+
+      `</tr>`;}).join('');
+    const T=linhas.reduce((a,l)=>{ a.v+=l.viagens; a.f+=l.fat;
+      PG.forEach((g,gi)=>a.p[gi]=(a.p[gi]||0)+l['p'+gi]); return a;},{v:0,f:0,p:[]});
+    const maxT=Math.max(...T.p);
     tab.querySelector('tfoot').innerHTML=`<tr class="totals"><td>${linhas.length} motoristas exibidos</td>
-      <td class="num" data-l="${cols[1]}">${brl(T.v)}</td><td></td><td class="num" data-l="${cols[3]}">${money(T.f)}</td><td></td>
-      <td class="num" data-l="${cols[5]}">${money(T.h)}</td><td class="num" data-l="${cols[6]}">${money(T.n)}</td>
-      <td class="num pos" data-l="${cols[7]}">+ ${money(T.d)}</td>
-      <td class="num pos" data-l="${cols[8]}">+${brl(T.h?100*(T.n/T.h-1):0,0)}%</td><td></td></tr>`;
-    $('motHint').innerHTML = '<b>Valor da carga</b> é quanto o motorista transportou, e não o que ele ganha — o percentual da rota incide sobre esse valor. ' + (st.escala==='mes' ? 'Está como <b>média por mês</b>: o total do período dividido por '+calc.mes+' meses. ' : 'Está como <b>total do período</b>. ') + 'Motoristas com “FROTA” no nome não entram no painel; a etiqueta 3° marca quem aparece no relatório como terceiro.';
+      <td class="num" data-l="${cols[1]}">${brl(T.v)}</td><td class="num" data-l="${cols[2]}">${money(T.f)}</td>`+
+      PG.map((g,gi)=>`<td class="num ${g.nosso?'meu':'conc'}${T.p[gi]===maxT?' top':''}" data-l="${g.nome}">${money(T.p[gi])}</td>`).join('')+`</tr>`;
+    $('motHint').innerHTML='Quanto <b>cada empresa pagaria a este motorista</b> pelas viagens que ele fez aqui. '+
+      'A célula em destaque é a maior da linha. Motoristas com “FROTA” no nome não entram no painel; a etiqueta 3° marca quem consta como terceiro.';
   }
 
   function fonte(){
@@ -730,7 +802,7 @@
   // ---------- eventos ----------
   const liga=(id,campo,fn)=>{const el=$(id); el.addEventListener('input',()=>{
       st[campo]= fn? fn(el.value) : parseFloat(el.value)||0; recalcular();});};
-  ['pAtualInt','pAtualSp','pNovoInt','pNovoSp','exNF','exAjud','exPedagio','exSaida'].forEach(k=>liga(k,k));
+  ['pAtualInt','pAtualSp','pNovoInt','pNovoSp','exNF','exAjud','exPedagio','exSaida','pedagioConc'].forEach(k=>liga(k,k));
   $('bonusValor').addEventListener('input',()=>{st.bonusValor=parseFloat($('bonusValor').value)||0; recalcular();});
   function sincBonus(){
     const pp = st.bonusTipo==='pp';
@@ -760,7 +832,12 @@
   chip('cTerceiro','soTerceiro'); chip('cRota','ocultarSemRota'); chip('cMin','ocultarPoucas');
   $('qRota').addEventListener('input',e=>{st.qRota=e.target.value; tabelaRotas();});
   $('qMot').addEventListener('input',e=>{st.qMot=e.target.value; tabelaMots();});
-  document.querySelectorAll('.aba').forEach(b=>b.addEventListener('click',()=>aplicarCenario(b.dataset.c)));
+  document.querySelectorAll('.tog').forEach(b=>b.addEventListener('click',()=>{
+    const alvo=$(b.dataset.alvo), fechado=!alvo.hidden;
+    alvo.hidden=fechado; b.textContent=fechado?'mostrar':'ocultar';
+    b.setAttribute('aria-expanded', String(!fechado));
+    if(b.dataset.alvo==='corpoCtrl'){ $('ctrlResumo').hidden=!fechado; resumoCtrl(); }
+  }));
   $('btnPrint').addEventListener('click',()=>window.print());
   $('btnReset').addEventListener('click',()=>location.reload());
   $('btnCsv').addEventListener('click',()=>{
@@ -774,7 +851,7 @@
     a.href=u; a.download='simulacao_frete_super_abc.csv'; a.click(); URL.revokeObjectURL(u);
   });
 
-  aplicarCenario('proposta');
+  recalcular();
 })();
 </script>
 </body>
